@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Compañero de Viaje</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="dashboard-page">
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>¡Bienvenido, {{ user.username }}!</h1>
+            <a href="{{ url_for('logout') }}" class="logout-link">Cerrar Sesión</a>
+        </div>
+
+        <!-- Tus Horarios de Viaje -->
+        <section class="trips-section">
+            <div class="section-header">
+                <h2>Tus Horarios de Viaje</h2>
+                <a href="{{ url_for('add_trip') }}" class="btn btn-primary">Agregar Viaje</a>
+            </div>
+            
+            {% if user_trips or joined_trips %}
+                <div class="trips-grid">
+                    {% for trip in user_trips %}
+                    <div class="trip-card">
+                        <div class="trip-header">
+                            <h3>{{ trip.destination }}</h3>
+                            <div class="trip-actions">
+                                <a href="{{ url_for('trip_details', trip_id=trip.id) }}" class="btn btn-sm btn-info">Ver</a>
+                                <a href="{{ url_for('edit_trip', trip_id=trip.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                                <a href="{{ url_for('delete_trip', trip_id=trip.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar este viaje?')">Eliminar</a>
+                            </div>
+                        </div>
+                        <div class="trip-dates">
+                            <span class="date">{{ trip.start_date.strftime('%d de %B de %Y') }}</span>
+                            <span class="date-separator">→</span>
+                            <span class="date">{{ trip.end_date.strftime('%d de %B de %Y') }}</span>
+                        </div>
+                        <div class="trip-notes">
+                            <p>{{ trip.notes or 'Sin plan especificado' }}</p>
+                        </div>
+                        <div class="trip-status">
+                            <span class="status-badge status-created">Creado por ti</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% for trip in joined_trips %}
+                    <div class="trip-card">
+                        <div class="trip-header">
+                            <h3>{{ trip.destination }}</h3>
+                            <div class="trip-actions">
+                                <a href="{{ url_for('trip_details', trip_id=trip.id) }}" class="btn btn-sm btn-info">Ver</a>
+                                <a href="{{ url_for('cancel_trip', trip_id=trip.id) }}" class="btn btn-sm btn-warning">Cancelar</a>
+                            </div>
+                        </div>
+                        <div class="trip-dates">
+                            <span class="date">{{ trip.start_date.strftime('%d de %B de %Y') }}</span>
+                            <span class="date-separator">→</span>
+                            <span class="date">{{ trip.end_date.strftime('%d de %B de %Y') }}</span>
+                        </div>
+                        <div class="trip-notes">
+                            <p>{{ trip.notes or 'Sin plan especificado' }}</p>
+                        </div>
+                        <div class="trip-status">
+                            <span class="status-badge status-joined">Te uniste</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-trips">
+                    <p>Aún no tienes viajes programados.</p>
+                    <a href="{{ url_for('add_trip') }}" class="btn btn-primary">¡Crea tu primer viaje!</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Favoritos -->
+        <section class="trips-section">
+            <div class="section-header">
+                <h2>Mis Favoritos</h2>
+            </div>
+            
+            {% if favorite_trips %}
+                <div class="trips-grid">
+                    {% for trip in favorite_trips %}
+                    <div class="trip-card favorite-card">
+                        <div class="trip-header">
+                            <h3>{{ trip.destination }}</h3>
+                            <div class="trip-actions">
+                                <a href="{{ url_for('trip_details', trip_id=trip.id) }}" class="btn btn-sm btn-info">Ver</a>
+                                <a href="{{ url_for('remove_favorite', trip_id=trip.id) }}" class="btn btn-sm btn-warning">Quitar de Favoritos</a>
+                            </div>
+                        </div>
+                        <div class="trip-dates">
+                            <span class="date">{{ trip.start_date.strftime('%d de %B de %Y') }}</span>
+                            <span class="date-separator">→</span>
+                            <span class="date">{{ trip.end_date.strftime('%d de %B de %Y') }}</span>
+                        </div>
+                        <div class="trip-notes">
+                            <p>{{ trip.notes or 'Sin plan especificado' }}</p>
+                        </div>
+                        <div class="trip-status">
+                            <span class="status-badge status-favorite">⭐ Favorito</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-trips">
+                    <p>No tienes viajes marcados como favoritos.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Planes de Viaje de Otros Usuarios -->
+        <section class="trips-section">
+            <div class="section-header">
+                <h2>Planes de Viaje de Otros Usuarios</h2>
+            </div>
+            
+            {% if other_trips %}
+                <div class="trips-grid">
+                    {% for trip in other_trips %}
+                    <div class="trip-card">
+                        <div class="trip-header">
+                            <h3>{{ trip.destination }}</h3>
+                            <div class="trip-actions">
+                                {% if user not in trip.participants %}
+                                    <a href="{{ url_for('join_trip', trip_id=trip.id) }}" class="btn btn-sm btn-success">Unirse</a>
+                                {% else %}
+                                    <span class="btn btn-sm btn-secondary">Ya Participas</span>
+                                {% endif %}
+                                <a href="{{ url_for('add_favorite', trip_id=trip.id) }}" class="btn btn-sm btn-warning">⭐ Favorito</a>
+                            </div>
+                        </div>
+                        <div class="trip-dates">
+                            <span class="date">{{ trip.start_date.strftime('%d de %B de %Y') }}</span>
+                            <span class="date-separator">→</span>
+                            <span class="date">{{ trip.end_date.strftime('%d de %B de %Y') }}</span>
+                        </div>
+                        <div class="trip-notes">
+                            <p>{{ trip.notes or 'Sin plan especificado' }}</p>
+                        </div>
+                        <div class="trip-status">
+                            <span class="status-badge status-other">Otros usuarios</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-trips">
+                    <p>No hay otros planes de viaje disponibles en este momento.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+</body>
+</html>

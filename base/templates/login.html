@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compañero de Viaje</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="welcome-page">
+    <div class="welcome-container">
+        <!-- Título Principal -->
+        <h1 class="welcome-title">Bienvenido a Compañero de Viaje</h1>
+        
+        <!-- Contenedor de Formularios -->
+        <div class="forms-container">
+            <!-- Panel Izquierdo - Registro -->
+            <div class="form-panel register-panel">
+                <h2>Registrarse</h2>
+                <form method="POST" action="{{ url_for('register') }}" class="form">
+                    <div class="form-group">
+                        <label for="first_name">Nombre</label>
+                        <input type="text" id="first_name" name="first_name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last_name">Apellido</label>
+                        <input type="text" id="last_name" name="last_name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">Confirmar Contraseña</label>
+                        <input type="password" id="confirm_password" name="confirm_password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-register">Registrarse</button>
+                </form>
+            </div>
+
+            <!-- Panel Derecho - Login -->
+            <div class="form-panel login-panel">
+                <h2>Iniciar Sesión</h2>
+                <form method="POST" action="{{ url_for('login') }}" class="form">
+                    <div class="form-group">
+                        <label for="login_email">Email</label>
+                        <input type="email" id="login_email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login_password">Contraseña</label>
+                        <input type="password" id="login_password" name="password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-login">Iniciar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación de contraseñas
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    
+    if (password !== confirmPassword) {
+        this.style.borderColor = '#ff6b6b';
+    } else {
+        this.style.borderColor = '#4ecdc4';
+    }
+});
+
+// Mostrar alerta de logout exitoso
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('logout') === 'success') {
+        showLogoutAlert();
+    }
+});
+
+function showLogoutAlert() {
+    // Crear el contenedor de la alerta
+    const alertContainer = document.createElement('div');
+    alertContainer.className = 'logout-alert-container';
+    alertContainer.innerHTML = `
+        <div class="logout-alert">
+            <div class="alert-icon">✓</div>
+            <div class="alert-content">
+                <h3>¡Sesión Cerrada!</h3>
+                <p>Has cerrado sesión exitosamente.</p>
+            </div>
+            <button class="alert-close" onclick="closeAlert()">&times;</button>
+        </div>
+    `;
+    
+    // Agregar estilos
+    const style = document.createElement('style');
+    style.textContent = `
+        .logout-alert-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .logout-alert {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .alert-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4ecdc4 0%, #45b7aa 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .alert-content h3 {
+            color: #333;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .alert-content p {
+            color: #666;
+            margin: 0;
+            font-size: 1rem;
+        }
+        
+        .alert-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .alert-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    `;
+    
+    document.head.appendChild(style);
+    document.body.appendChild(alertContainer);
+    
+    // Auto-cerrar después de 3 segundos
+    setTimeout(() => {
+        closeAlert();
+    }, 3000);
+}
+
+function closeAlert() {
+    const alertContainer = document.querySelector('.logout-alert-container');
+    if (alertContainer) {
+        alertContainer.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => {
+            alertContainer.remove();
+            // Limpiar la URL
+            const url = new URL(window.location);
+            url.searchParams.delete('logout');
+            window.history.replaceState({}, '', url);
+        }, 300);
+    }
+}
+
+// Agregar animación de salida
+const fadeOutStyle = document.createElement('style');
+fadeOutStyle.textContent = `
+    @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+`;
+document.head.appendChild(fadeOutStyle);
+</script>
+</body>
+</html>

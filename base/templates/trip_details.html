@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles del Viaje - Compañero de Viaje</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="details-page">
+    <div class="details-container">
+        <div class="details-header">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Volver al Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="logout-link">Cerrar Sesión</a>
+        </div>
+        
+        <div class="trip-details-card">
+            <div class="trip-header">
+                <h1>{{ trip.destination }}</h1>
+                <div class="trip-actions">
+                    <a href="{{ url_for('add_favorite', trip_id=trip.id) }}" class="btn btn-warning">⭐ Favorito</a>
+                </div>
+            </div>
+            
+            <div class="trip-dates">
+                <span class="date">{{ trip.start_date.strftime('%d de %B de %Y') }}</span>
+                <span class="date-separator">→</span>
+                <span class="date">{{ trip.end_date.strftime('%d de %B de %Y') }}</span>
+            </div>
+            
+            <div class="trip-notes">
+                <h3>Descripción del Viaje</h3>
+                <p>{{ trip.notes or 'Sin descripción especificada' }}</p>
+            </div>
+            
+            <div class="trip-creator">
+                <h3>Creado por</h3>
+                <p>{{ trip.creator.username }}</p>
+            </div>
+            
+            <div class="participants-section">
+                <h3>Participantes ({{ trip.participants|length }})</h3>
+                {% if trip.participants %}
+                    <div class="participants-grid">
+                        {% for participant in trip.participants %}
+                        <div class="participant-card">
+                            <div class="participant-avatar">
+                                {{ participant.username[0].upper() }}
+                            </div>
+                            <div class="participant-name">
+                                {{ participant.username }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-participants">
+                        <p>No hay participantes aún.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

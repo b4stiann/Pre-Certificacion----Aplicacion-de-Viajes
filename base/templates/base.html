@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Compañero de Viaje{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="browser-header">
+        <div class="browser-controls">
+            <div class="browser-buttons">
+                <span class="browser-button close"></span>
+                <span class="browser-button minimize"></span>
+                <span class="browser-button maximize"></span>
+            </div>
+        </div>
+        <div class="browser-url">http://localhost:8000{% block url_path %}{% endblock %}</div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">Compañero de Viaje</h1>
+            <div class="nav-links">
+                {% if session.user_id %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Panel</a>
+                    <a href="{{ url_for('add_trip') }}" class="nav-link">Agregar Viaje</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Cerrar Sesión</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Iniciar Sesión</a>
+                    <a href="{{ url_for('register') }}" class="nav-link">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/js.js') }}"></script>
+</body>
+</html>

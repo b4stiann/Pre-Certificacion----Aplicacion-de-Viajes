@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Viaje - Compañero de Viaje</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="form-page">
+    <div class="form-container">
+        <div class="form-header">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Volver al Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="logout-link">Cerrar Sesión</a>
+        </div>
+        
+        <div class="form-card">
+            <h1>Agregar Nuevo Viaje</h1>
+            
+            <form method="POST" class="form">
+                <div class="form-group">
+                    <label for="destination">Destino</label>
+                    <input type="text" id="destination" name="destination" required 
+                           placeholder="ej: París, Francia">
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Descripción</label>
+                    <textarea id="notes" name="notes" rows="4" 
+                              placeholder="Describe tus planes de viaje, actividades, etc."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_date">Fecha de Viaje Desde</label>
+                        <input type="date" id="start_date" name="start_date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="end_date">Fecha de Viaje Hasta</label>
+                        <input type="date" id="end_date" name="end_date" required>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Crear Viaje</button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('start_date').min = today;
+    document.getElementById('end_date').min = today;
+    
+    document.getElementById('start_date').addEventListener('change', function() {
+        document.getElementById('end_date').min = this.value;
+    });
+</script>
+</body>
+</html>
